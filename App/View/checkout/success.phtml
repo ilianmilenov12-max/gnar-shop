@@ -1,0 +1,58 @@
+<?php
+
+use App\Models\Order;
+use App\Services\Money;
+use Core\Url;
+
+/** @var array $order @var array $items */
+?>
+<section class="wrap section">
+    <div class="panel panel-success">
+        <p class="success-kicker">Готово</p>
+        <h1>Поръчка <span class="mono"><?= htmlspecialchars($order['code']) ?></span> е приета</h1>
+        <p>
+            Обаждаме се на <strong><?= htmlspecialchars($order['phone']) ?></strong>, за да потвърдим кода,
+            преди да изпратим. Ако нещо не пасва — сменяме го, преди пратката да тръгне.
+        </p>
+    </div>
+
+    <div class="order-detail">
+        <div>
+            <h3>Какво поръча</h3>
+            <table class="table">
+                <tbody>
+                <?php foreach ($items as $it): ?>
+                    <tr>
+                        <td><?= (int) $it['qty'] ?> ×</td>
+                        <td><?= htmlspecialchars($it['name']) ?><div class="mono muted small"><?= htmlspecialchars($it['sku']) ?></div></td>
+                        <td class="right"><?= Money::eur((int) $it['total_cents']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <aside>
+            <h3>Доставка</h3>
+            <p>
+                <?= htmlspecialchars($order['customer_name']) ?><br>
+                <?= htmlspecialchars($order['city']) ?>, <?= htmlspecialchars($order['address']) ?><br>
+                <span class="muted"><?= $order['courier'] === 'speedy' ? 'Speedy' : 'Econt' ?>,
+                    <?= $order['delivery_type'] === 'address' ? 'до адрес' : 'до офис' ?></span>
+            </p>
+            <h3>Плащане</h3>
+            <p><?= $order['payment_method'] === 'bank' ? 'Банков превод' : 'Наложен платеж' ?></p>
+            <dl class="totals">
+                <dt>Артикули</dt><dd><?= Money::eur((int) $order['items_cents']) ?></dd>
+                <dt>Доставка</dt><dd><?= $order['shipping_cents'] ? Money::eur((int) $order['shipping_cents']) : 'безплатна' ?></dd>
+                <?php if ((int) $order['cod_fee_cents']): ?>
+                    <dt>Наложен платеж</dt><dd><?= Money::eur((int) $order['cod_fee_cents']) ?></dd>
+                <?php endif; ?>
+            </dl>
+            <p class="grand"><span>Общо</span><strong><?= Money::full((int) $order['total_cents']) ?></strong></p>
+            <p class="muted small">Статус: <?= htmlspecialchars(Order::STATUSES[$order['status']] ?? $order['status']) ?></p>
+        </aside>
+    </div>
+
+    <p><a class="btn" href="<?= Url::to() ?>">Обратно в магазина</a></p>
+</section>

@@ -1,0 +1,41 @@
+<?php
+
+use App\Models\Order;
+use App\Services\Money;
+use Core\Url;
+
+/** @var array $orders */
+?>
+<section class="wrap section">
+    <h1 class="page-title">Поръчки</h1>
+
+    <?php if (!$orders): ?>
+        <p class="muted">Още няма поръчки. Направи една от сайта, за да видиш как изглежда тук.</p>
+    <?php else: ?>
+        <table class="table">
+            <thead>
+                <tr><th>Код</th><th>Дата</th><th>Клиент</th><th>Доставка</th><th>Плащане</th><th>Сума</th><th>Статус</th></tr>
+            </thead>
+            <tbody>
+            <?php foreach ($orders as $o): ?>
+                <tr>
+                    <td><a class="mono" href="<?= Url::to('admin/order/' . $o['id']) ?>"><?= htmlspecialchars($o['code']) ?></a></td>
+                    <td class="muted small"><?= htmlspecialchars($o['created_at']) ?></td>
+                    <td>
+                        <?= htmlspecialchars($o['customer_name']) ?>
+                        <div class="muted small"><?= htmlspecialchars($o['phone']) ?></div>
+                    </td>
+                    <td class="small">
+                        <?= $o['courier'] === 'speedy' ? 'Speedy' : 'Econt' ?>,
+                        <?= $o['delivery_type'] === 'address' ? 'адрес' : 'офис' ?>
+                        <div class="muted"><?= htmlspecialchars($o['city']) ?></div>
+                    </td>
+                    <td class="small"><?= $o['payment_method'] === 'bank' ? 'Банков' : 'Наложен' ?></td>
+                    <td class="strong"><?= Money::eur((int) $o['total_cents']) ?></td>
+                    <td><span class="badge badge-<?= htmlspecialchars($o['status']) ?>"><?= htmlspecialchars(Order::STATUSES[$o['status']] ?? $o['status']) ?></span></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+</section>

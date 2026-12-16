@@ -1,0 +1,45 @@
+<?php
+
+use Core\Url;
+
+/**
+ * @var array $tree      марки → модели → диапазон години
+ * @var array $selected  ['brand_id'=>?, 'model_id'=>?, 'year'=>?]
+ */
+$selected = $selected ?? [];
+?>
+<form class="finder" action="<?= Url::to('finder') ?>" method="get"
+      data-tree='<?= htmlspecialchars(json_encode($tree, JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>'>
+    <div class="finder-row">
+        <label class="finder-field">
+            <span>Марка</span>
+            <select name="brand" data-finder="brand" required>
+                <option value="">избери…</option>
+                <?php foreach ($tree as $b): ?>
+                    <option value="<?= (int) $b['id'] ?>" <?= (($selected['brand_id'] ?? null) == $b['id']) ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($b['name']) ?><?= $b['is_bulgarian'] ? ' 🇧🇬' : '' ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+
+        <label class="finder-field">
+            <span>Модел</span>
+            <select name="model" data-finder="model" required disabled>
+                <option value="">първо марка</option>
+            </select>
+        </label>
+
+        <label class="finder-field finder-year">
+            <span>Година</span>
+            <select name="year" data-finder="year" required disabled>
+                <option value="">първо модел</option>
+            </select>
+        </label>
+
+        <button class="btn btn-accent" type="submit">Покажи ухото</button>
+    </div>
+    <p class="finder-hint">
+        Не знаеш модела или годината? <a href="<?= Url::to('finder') ?>#snimka">Прати снимка на счупеното</a> — отговаряме до 30 минути.
+    </p>
+</form>

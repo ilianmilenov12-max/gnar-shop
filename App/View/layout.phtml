@@ -1,0 +1,114 @@
+<?php
+
+use App\Services\Cart;
+use Core\Url;
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+$cartCount = Cart::count();
+$isAdmin = str_starts_with((string) ($active ?? ''), 'admin');
+?><!doctype html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars($pageTitle ? $pageTitle . ' | Gnar Shop' : 'Gnar Shop — уши за дерайльор') ?></title>
+    <meta name="description" content="<?= htmlspecialchars($metaDescription ?? '') ?>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= Url::asset('css/app.css') ?>?v=9">
+    <link rel="icon" href="<?= Url::asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <?= $extraHead ?? '' ?>
+</head>
+<body class="<?= htmlspecialchars($bodyClass ?? '') ?>">
+
+<?php if (empty($noHeader)): ?>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="logo" href="<?= Url::to() ?>">
+            <?= \Core\View::render('_shared/logo', ['size' => 40]) ?>
+        </a>
+
+        <nav class="main-nav">
+            <a href="<?= Url::to('finder') ?>" class="<?= ($active ?? '') === 'finder' ? 'is-active' : '' ?>">Кое ухо ми трябва</a>
+            <a href="<?= Url::to('katalog/ushi-za-derailyor') ?>" class="<?= ($active ?? '') === 'catalog' ? 'is-active' : '' ?>">Уши</a>
+            <a href="<?= Url::to('katalog') ?>">Каталог</a>
+            <a href="<?= Url::to('stranica/dostavka') ?>">Доставка</a>
+        </nav>
+
+        <form class="header-search" action="<?= Url::to('katalog') ?>" method="get">
+            <input type="search" name="q" placeholder="код или марка…" aria-label="Търсене" value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+        </form>
+
+        <a class="cart-link <?= $cartCount ? 'has-items' : '' ?>" href="<?= Url::to('kolichka') ?>">
+            Количка<?php if ($cartCount): ?> <span class="cart-count"><?= $cartCount ?></span><?php endif; ?>
+        </a>
+    </div>
+    <div class="header-strip">
+        <span>Изпращаме в същия ден</span>
+        <span>Наложен платеж</span>
+        <span>Отговаряме кой код пасва</span>
+    </div>
+</header>
+<?php endif; ?>
+
+<?php if ($isAdmin && empty($noHeader)): ?>
+<div class="admin-bar">
+    <div class="wrap">
+        <a href="<?= Url::to('admin') ?>" class="<?= $active === 'admin-dashboard' ? 'is-active' : '' ?>">Табло</a>
+        <a href="<?= Url::to('admin/products') ?>" class="<?= $active === 'admin-products' ? 'is-active' : '' ?>">Продукти</a>
+        <a href="<?= Url::to('admin/orders') ?>" class="<?= $active === 'admin-orders' ? 'is-active' : '' ?>">Поръчки</a>
+        <a href="<?= Url::to('admin/inquiries') ?>" class="<?= $active === 'admin-inquiries' ? 'is-active' : '' ?>">Запитвания</a>
+        <a class="admin-bar-out" href="<?= Url::to('admin/logout') ?>">Изход</a>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($flash): ?>
+<div class="wrap">
+    <div class="flash flash-<?= htmlspecialchars($flash['type']) ?>"><?= htmlspecialchars($flash['msg']) ?></div>
+</div>
+<?php endif; ?>
+
+<main>
+<?= $content ?>
+</main>
+
+<?php if (empty($noFooter)): ?>
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <div class="footer-brand">
+            <?= \Core\View::render('_shared/logo', ['size' => 44]) ?>
+            <p>Уши за дерайльор и ендуро консумативи.<br>Казваме ти кое пасва.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Магазин</h4>
+            <a href="<?= Url::to('finder') ?>">Кое ухо ми трябва</a>
+            <a href="<?= Url::to('katalog/ushi-za-derailyor') ?>">Уши за дерайльор</a>
+            <a href="<?= Url::to('katalog/nakladki') ?>">Накладки</a>
+            <a href="<?= Url::to('katalog') ?>">Всички части</a>
+        </div>
+        <div class="footer-col">
+            <h4>Информация</h4>
+            <a href="<?= Url::to('stranica/dostavka') ?>">Доставка и плащане</a>
+            <a href="<?= Url::to('stranica/za-nas') ?>">За нас</a>
+            <a href="<?= Url::to('stranica/usloviya') ?>">Общи условия</a>
+            <a href="<?= Url::to('admin') ?>">Админ</a>
+        </div>
+        <div class="footer-col">
+            <h4>Контакт</h4>
+            <a href="tel:<?= htmlspecialchars(\Core\Config::shop('phone', '')) ?>"><?= htmlspecialchars(\Core\Config::shop('phone', '')) ?></a>
+            <a href="mailto:<?= htmlspecialchars(\Core\Config::shop('email', '')) ?>"><?= htmlspecialchars(\Core\Config::shop('email', '')) ?></a>
+        </div>
+    </div>
+    <div class="wrap footer-note">
+        <p>Демо среда — данните са примерни, а съвместимостите не са потвърдени с доставчик.</p>
+    </div>
+</footer>
+<?php endif; ?>
+
+<script src="<?= Url::asset('js/app.js') ?>?v=3"></script>
+<?= $extraScripts ?? '' ?>
+</body>
+</html>

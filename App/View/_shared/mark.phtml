@@ -1,0 +1,26 @@
+<?php
+
+use App\Services\Marks;
+
+/**
+ * Знакът на Gnar Shop — ухото за дерайльор.
+ * Пътищата живеят в App\Services\Marks (лого система v1).
+ *
+ * Варианти по размер, както е в spec sheet-а:
+ *   full   — с двата монтажни отвора, от 44px нагоре
+ *   simple — без отворите, за 24–32px (иначе се запълват и стават петно)
+ *   micro  — свито око, за 16px favicon
+ *
+ * @var string $variant  full | simple | micro
+ * @var int    $width    ширина в px; височината е × 1.1 (viewBox 100×110)
+ * @var string $class
+ */
+$variant = $variant ?? 'full';
+$width   = $width ?? 44;
+$class   = $class ?? 'mark';
+?>
+<svg class="<?= htmlspecialchars($class) ?>" viewBox="0 0 100 110"
+     width="<?= (int) $width ?>" height="<?= (int) round($width * 1.1) ?>"
+     aria-hidden="true" focusable="false">
+    <path fill-rule="evenodd" fill="currentColor" d="<?= Marks::hanger($variant) ?>"/>
+</svg>

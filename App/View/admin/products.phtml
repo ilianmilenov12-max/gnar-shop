@@ -1,0 +1,33 @@
+<?php
+
+use App\Services\Money;
+use Core\Url;
+
+/** @var array $products */
+?>
+<section class="wrap section">
+    <div class="section-head">
+        <h1 class="page-title">Продукти</h1>
+        <a class="btn btn-accent" href="<?= Url::to('admin/product') ?>">+ Нов продукт</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr><th>SKU</th><th>Име</th><th>Категория</th><th>Цена</th><th>Наличност</th><th>Активен</th></tr>
+        </thead>
+        <tbody>
+        <?php foreach ($products as $p): ?>
+            <tr>
+                <td class="mono"><?= htmlspecialchars($p['sku']) ?></td>
+                <td><a href="<?= Url::to('admin/product/' . $p['id']) ?>"><?= htmlspecialchars($p['name']) ?></a></td>
+                <td class="muted"><?= htmlspecialchars($p['category_name']) ?></td>
+                <td><?= Money::eur((int) $p['price_cents']) ?></td>
+                <td class="<?= (int) $p['stock'] > 0 ? '' : 'accent' ?>">
+                    <?= (int) $p['stock'] > 0 ? (int) $p['stock'] . ' бр.' : 'по заявка ' . (int) $p['lead_time_days'] . 'д' ?>
+                </td>
+                <td><?= $p['is_active'] ? '✓' : '—' ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>

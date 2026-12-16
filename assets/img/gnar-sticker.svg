@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="badge" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="98" fill="#121315"/>
+    <circle cx="100" cy="100" r="88" fill="none" stroke="#FF3D14" stroke-width="2"/>
+    <g transform="translate(72 46) scale(0.52)">
+        <path fill-rule="evenodd" fill="#fff" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/>
+    </g>
+    <text x="100" y="132" text-anchor="middle" fill="#fff"
+          style="font-family:Oswald,sans-serif;font-weight:700;font-size:28px;letter-spacing:0.02em">GNAR SHOP</text>
+    <text x="100" y="152" text-anchor="middle" fill="#C7CCD1"
+          style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:9.5px;letter-spacing:0.24em">УШИ ЗА ДЕРАЙЛЬОР</text>
+</svg>

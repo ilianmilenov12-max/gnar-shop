@@ -1,0 +1,77 @@
+<?php
+
+use App\Models\Order;
+use App\Services\Money;
+use Core\Csrf;
+use Core\Url;
+
+/** @var array $order @var array $items */
+?>
+<section class="wrap section">
+    <div class="section-head">
+        <h1 class="page-title">Поръчка <span class="mono"><?= htmlspecialchars($order['code']) ?></span></h1>
+        <a class="link-more" href="<?= Url::to('admin/orders') ?>">← Всички поръчки</a>
+    </div>
+
+    <div class="admin-cols">
+        <div>
+            <h3>Артикули</h3>
+            <table class="table">
+                <thead><tr><th>SKU</th><th>Име</th><th>Ед. цена</th><th>Бр.</th><th>Общо</th></tr></thead>
+                <tbody>
+                <?php foreach ($items as $it): ?>
+                    <tr>
+                        <td class="mono"><?= htmlspecialchars($it['sku']) ?></td>
+                        <td><?= htmlspecialchars($it['name']) ?></td>
+                        <td><?= Money::eur((int) $it['unit_price_cents']) ?></td>
+                        <td><?= (int) $it['qty'] ?></td>
+                        <td class="strong"><?= Money::eur((int) $it['total_cents']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <dl class="totals">
+                <dt>Артикули</dt><dd><?= Money::eur((int) $order['items_cents']) ?></dd>
+                <dt>Доставка</dt><dd><?= Money::eur((int) $order['shipping_cents']) ?></dd>
+                <dt>Наложен платеж</dt><dd><?= Money::eur((int) $order['cod_fee_cents']) ?></dd>
+                <dt>ДДС в сумата</dt><dd><?= Money::eur((int) $order['vat_cents']) ?></dd>
+            </dl>
+            <p class="grand"><span>Общо</span><strong><?= Money::full((int) $order['total_cents']) ?></strong></p>
+        </div>
+
+        <aside>
+            <h3>Клиент</h3>
+            <p>
+                <strong><?= htmlspecialchars($order['customer_name']) ?></strong><br>
+                <a href="tel:<?= htmlspecialchars($order['phone']) ?>"><?= htmlspecialchars($order['phone']) ?></a><br>
+                <?php if ($order['email']): ?><a href="mailto:<?= htmlspecialchars($order['email']) ?>"><?= htmlspecialchars($order['email']) ?></a><br><?php endif; ?>
+                <span class="muted">
+                    <?= htmlspecialchars($order['city']) ?>, <?= htmlspecialchars($order['address']) ?><br>
+                    <?= $order['courier'] === 'speedy' ? 'Speedy' : 'Econt' ?>,
+                    <?= $order['delivery_type'] === 'address' ? 'до адрес' : 'до офис' ?><br>
+                    <?= $order['payment_method'] === 'bank' ? 'Банков превод' : 'Наложен платеж' ?>
+                </span>
+            </p>
+
+            <?php if (!empty($order['note'])): ?>
+                <h3>Бележка</h3>
+                <p class="quote"><?= nl2br(htmlspecialchars($order['note'])) ?></p>
+            <?php endif; ?>
+
+            <h3>Статус</h3>
+            <form class="form" method="post" action="<?= Url::to('admin/order-status') ?>">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="id" value="<?= (int) $order['id'] ?>">
+                <label>
+                    <select name="status">
+                        <?php foreach (Order::STATUSES as $k => $label): ?>
+                            <option value="<?= $k ?>" <?= $order['status'] === $k ? 'selected' : '' ?>><?= $label ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <button class="btn btn-accent btn-block" type="submit">Смени статуса</button>
+            </form>
+        </aside>
+    </div>
+</section>

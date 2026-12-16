@@ -1,0 +1,12 @@
+<?php
+/** @var string $title @var array $sections */
+?>
+<section class="wrap section section-narrow">
+    <h1 class="page-title"><?= htmlspecialchars($title) ?></h1>
+    <?php foreach ($sections as [$heading, $body]): ?>
+        <div class="prose">
+            <h2><?= htmlspecialchars($heading) ?></h2>
+            <p><?= htmlspecialchars($body) ?></p>
+        </div>
+    <?php endforeach; ?>
+</section>

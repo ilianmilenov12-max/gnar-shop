@@ -1,0 +1,38 @@
+<?php
+
+use App\Models\Product;
+use App\Services\Money;
+use Core\Csrf;
+use Core\Url;
+use Core\View;
+
+/** @var array $p */
+[$availClass, $availText] = Product::availability($p);
+?>
+<article class="card">
+    <a class="card-media" href="<?= Url::to('produkt/' . $p['slug']) ?>">
+        <?= View::render('_shared/product-image', [
+            'kind'  => $p['image_kind'],
+            'label' => $p['sku'],
+            'image' => $p['image'] ?? null,
+            'alt'   => $p['name'],
+        ]) ?>
+    </a>
+    <div class="card-body">
+        <h3 class="card-title"><a href="<?= Url::to('produkt/' . $p['slug']) ?>"><?= htmlspecialchars($p['name']) ?></a></h3>
+        <?php if (!empty($p['summary'])): ?>
+            <p class="card-summary"><?= htmlspecialchars($p['summary']) ?></p>
+        <?php endif; ?>
+        <p class="avail avail-<?= $availClass ?>"><?= htmlspecialchars($availText) ?></p>
+        <div class="card-foot">
+            <span class="price"><?= Money::full((int) $p['price_cents']) ?></span>
+            <form method="post" action="<?= Url::to('kolichka/add') ?>">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                <input type="hidden" name="qty" value="1">
+                <input type="hidden" name="back" value="<?= htmlspecialchars($_GET['get'] ?? '') ?>">
+                <button class="btn btn-sm" type="submit">Купи</button>
+            </form>
+        </div>
+    </div>
+</article>

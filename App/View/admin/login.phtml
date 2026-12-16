@@ -1,0 +1,35 @@
+<?php
+
+use Core\Csrf;
+use Core\Url;
+use Core\View;
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+?>
+<section class="login-screen">
+    <div class="login-box">
+        <a class="logo" href="<?= Url::to() ?>">
+            <?= View::render('_shared/logo', ['size' => 48, 'tagline' => 'админ']) ?>
+        </a>
+
+        <?php if ($flash): ?>
+            <div class="flash flash-<?= htmlspecialchars($flash['type']) ?>"><?= htmlspecialchars($flash['msg']) ?></div>
+        <?php endif; ?>
+
+        <form class="form" method="post" action="<?= Url::to('admin/login') ?>">
+            <?= Csrf::field() ?>
+            <label>
+                <span>Имейл</span>
+                <input type="email" name="email" required autofocus value="ilian@gnarshop.bg">
+            </label>
+            <label>
+                <span>Парола</span>
+                <input type="password" name="password" required>
+            </label>
+            <button class="btn btn-accent btn-block" type="submit">Вход</button>
+        </form>
+
+        <p class="muted small">Демо достъп: ilian@gnarshop.bg / gnar</p>
+    </div>
+</section>

@@ -1,0 +1,87 @@
+<?php
+
+use App\Services\Money;
+use Core\Csrf;
+use Core\Url;
+use Core\View;
+
+/** @var array $totals */
+$lines = $totals['lines'];
+?>
+<section class="wrap section">
+    <h1 class="page-title">Количка</h1>
+
+    <?php if (!$lines): ?>
+        <div class="panel panel-empty">
+            <h3>Количката е празна</h3>
+            <p>Започни от <a href="<?= Url::to('finder') ?>">finder-а</a> или от <a href="<?= Url::to('katalog/ushi-za-derailyor') ?>">ушите</a>.</p>
+        </div>
+    <?php else: ?>
+        <div class="cart-layout">
+            <form class="cart-items" method="post" action="<?= Url::to('kolichka/update') ?>">
+                <?= Csrf::field() ?>
+                <table class="table table-cart">
+                    <thead>
+                        <tr><th colspan="2">Артикул</th><th>Цена</th><th>Бройки</th><th>Общо</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($lines as $l): $p = $l['product']; ?>
+                        <tr>
+                            <td class="cart-img">
+                                <?= View::render('_shared/product-image', [
+                                    'kind'  => $p['image_kind'],
+                                    'label' => '',
+                                    'image' => $p['image'] ?? null,
+                                    'alt'   => $p['name'],
+                                ]) ?>
+                            </td>
+                            <td>
+                                <a href="<?= Url::to('produkt/' . $p['slug']) ?>"><?= htmlspecialchars($p['name']) ?></a>
+                                <div class="mono muted small"><?= htmlspecialchars($p['sku']) ?></div>
+                            </td>
+                            <td><?= Money::eur((int) $p['price_cents']) ?></td>
+                            <td>
+                                <input type="number" name="qty[<?= (int) $p['id'] ?>]" value="<?= (int) $l['qty'] ?>" min="0" max="20" class="qty-input">
+                            </td>
+                            <td class="strong"><?= Money::eur((int) $l['total']) ?></td>
+                            <td>
+                                <button class="link-danger" type="submit" name="qty[<?= (int) $p['id'] ?>]" value="0" title="Махни">✕</button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <div class="cart-actions">
+                    <button class="btn btn-ghost" type="submit">Обнови количката</button>
+                    <a class="link-more" href="<?= Url::to('katalog') ?>">← Продължи с пазаруването</a>
+                </div>
+            </form>
+
+            <aside class="cart-summary">
+                <h3>Сметка</h3>
+                <dl class="totals">
+                    <dt>Артикули</dt><dd><?= Money::eur((int) $totals['items_cents']) ?></dd>
+                    <dt>Доставка</dt>
+                    <dd><?= $totals['shipping_cents'] ? Money::eur((int) $totals['shipping_cents']) : '<span class="free">безплатна</span>' ?></dd>
+                    <?php if ($totals['cod_fee_cents']): ?>
+                        <dt>Наложен платеж</dt><dd><?= Money::eur((int) $totals['cod_fee_cents']) ?></dd>
+                    <?php endif; ?>
+                </dl>
+
+                <?php if ($totals['missing_for_free'] > 0): ?>
+                    <p class="hint">Още <strong><?= Money::eur((int) $totals['missing_for_free']) ?></strong> до безплатна доставка.</p>
+                <?php endif; ?>
+
+                <p class="grand">
+                    <span>За плащане</span>
+                    <strong><?= Money::full((int) $totals['total_cents']) ?></strong>
+                </p>
+                <?php if (Money::vatEnabled()): ?>
+                    <p class="muted small">Включено ДДС <?= (int) Money::vatRate() ?>%: <?= Money::eur((int) $totals['vat_cents']) ?></p>
+                <?php endif; ?>
+
+                <a class="btn btn-accent btn-block btn-lg" href="<?= Url::to('poruchka') ?>">Към поръчката</a>
+            </aside>
+        </div>
+    <?php endif; ?>
+</section>

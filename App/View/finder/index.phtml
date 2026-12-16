@@ -1,0 +1,86 @@
+<?php
+
+use Core\Csrf;
+use Core\Url;
+use Core\View;
+
+/** @var array $tree @var array|null $bike @var int $year @var array|null $results */
+?>
+<section class="wrap section">
+    <h1 class="page-title">Кое ухо ми трябва?</h1>
+    <p class="page-lead">
+        Ушите са специфични по година — Canyon Spectral 2018 и Canyon Spectral 2021 са различни кодове.
+        Затова питаме и трите неща.
+    </p>
+
+    <div class="panel">
+        <?= View::render('_shared/finder-widget', [
+            'tree' => $tree,
+            'selected' => $bike ? ['brand_id' => $bike['brand_id'], 'model_id' => $bike['id'], 'year' => $year] : [],
+        ]) ?>
+    </div>
+</section>
+
+<?php if ($results !== null): ?>
+<section class="wrap section">
+    <div class="section-head">
+        <h2>
+            <?= htmlspecialchars($bike['brand_name'] . ' ' . $bike['name'] . ' ' . $year) ?>
+        </h2>
+        <span class="muted"><?= count($results) ?> резултата</span>
+    </div>
+
+    <?php if ($results): ?>
+        <div class="grid">
+            <?php foreach ($results as $p): ?>
+                <?= View::render('_shared/product-card', ['p' => $p]) ?>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <div class="panel panel-empty">
+            <h3>За тази комбинация още нямаме код в базата</h3>
+            <p>
+                Това не значи, че ухото не съществува — значи, че не сме го потвърдили.
+                Прати снимка отдолу и ще го намерим.
+            </p>
+        </div>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<section class="wrap section" id="snimka">
+    <div class="panel panel-accent">
+        <h2>Не си сигурен? Прати снимка на счупеното</h2>
+        <p>
+            Сложи ухото на светъл фон, до него линийка или монета за мащаб, и снимай отгоре.
+            Отговаряме с кода до 30 минути в работно време.
+        </p>
+
+        <form class="form form-inquiry" method="post" action="<?= Url::to('finder/inquiry') ?>" enctype="multipart/form-data">
+            <?= Csrf::field() ?>
+            <div class="form-row">
+                <label>
+                    <span>Име *</span>
+                    <input type="text" name="name" required>
+                </label>
+                <label>
+                    <span>Телефон *</span>
+                    <input type="tel" name="phone" required placeholder="0888 000 000">
+                </label>
+            </div>
+            <label>
+                <span>Колело (марка, модел, година — колкото знаеш)</span>
+                <input type="text" name="bike" placeholder="Cube Stereo 140, някъде около 2019">
+            </label>
+            <label>
+                <span>Снимка на ухото</span>
+                <input type="file" name="photo" accept="image/*">
+            </label>
+            <label>
+                <span>Бележка</span>
+                <textarea name="note" rows="3" placeholder="Счупи се вчера, трябва ми за събота."></textarea>
+            </label>
+            <button class="btn btn-accent" type="submit">Прати запитването</button>
+        </form>
+    </div>
+</section>

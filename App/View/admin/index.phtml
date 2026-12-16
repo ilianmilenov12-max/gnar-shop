@@ -1,0 +1,81 @@
+<?php
+
+use App\Models\Order;
+use App\Services\Money;
+use Core\Url;
+
+/** @var array $stats @var array $orders @var array $inquiries @var array $lowStock @var int $openInquiries */
+?>
+<section class="wrap section">
+    <h1 class="page-title">Табло</h1>
+
+    <div class="stat-row">
+        <div class="stat">
+            <span class="stat-label">Поръчки</span>
+            <strong class="stat-value"><?= (int) $stats['cnt'] ?></strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Оборот</span>
+            <strong class="stat-value"><?= Money::eur((int) $stats['total']) ?></strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Отворени запитвания</span>
+            <strong class="stat-value <?= $openInquiries ? 'accent' : '' ?>"><?= $openInquiries ?></strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Свършва наличност</span>
+            <strong class="stat-value <?= count($lowStock) ? 'accent' : '' ?>"><?= count($lowStock) ?></strong>
+        </div>
+    </div>
+
+    <div class="admin-cols">
+        <div>
+            <div class="section-head"><h2>Последни поръчки</h2><a class="link-more" href="<?= Url::to('admin/orders') ?>">Всички →</a></div>
+            <?php if ($orders): ?>
+                <table class="table">
+                    <thead><tr><th>Код</th><th>Клиент</th><th>Сума</th><th>Статус</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($orders as $o): ?>
+                        <tr>
+                            <td><a class="mono" href="<?= Url::to('admin/order/' . $o['id']) ?>"><?= htmlspecialchars($o['code']) ?></a></td>
+                            <td><?= htmlspecialchars($o['customer_name']) ?><div class="muted small"><?= htmlspecialchars($o['city']) ?></div></td>
+                            <td><?= Money::eur((int) $o['total_cents']) ?></td>
+                            <td><span class="badge badge-<?= htmlspecialchars($o['status']) ?>"><?= htmlspecialchars(Order::STATUSES[$o['status']] ?? $o['status']) ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p class="muted">Още няма поръчки.</p>
+            <?php endif; ?>
+        </div>
+
+        <div>
+            <div class="section-head"><h2>Запитвания със снимка</h2><a class="link-more" href="<?= Url::to('admin/inquiries') ?>">Всички →</a></div>
+            <?php if ($inquiries): ?>
+                <ul class="list-plain">
+                    <?php foreach ($inquiries as $q): ?>
+                        <li>
+                            <strong><?= htmlspecialchars($q['name']) ?></strong> · <?= htmlspecialchars($q['phone']) ?>
+                            <div class="muted small"><?= htmlspecialchars($q['bike'] ?: 'без модел') ?> · <?= htmlspecialchars($q['created_at']) ?></div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="muted">Няма запитвания.</p>
+            <?php endif; ?>
+
+            <?php if ($lowStock): ?>
+                <div class="section-head"><h2>Наличността свършва</h2></div>
+                <ul class="list-plain">
+                    <?php foreach ($lowStock as $p): ?>
+                        <li>
+                            <a href="<?= Url::to('admin/product/' . $p['id']) ?>"><?= htmlspecialchars($p['name']) ?></a>
+                            <span class="muted small">— <?= (int) $p['stock'] ?> бр.</span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>

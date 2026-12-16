@@ -1,0 +1,87 @@
+<?php
+
+use Core\Url;
+use Core\View;
+
+/** @var array $products @var array|null $category @var array $categories @var array $brands @var array $filters */
+?>
+<section class="wrap section">
+    <h1 class="page-title"><?= htmlspecialchars($category['name'] ?? 'Каталог') ?></h1>
+    <?php if (!empty($category['intro'])): ?>
+        <p class="page-lead"><?= htmlspecialchars($category['intro']) ?></p>
+    <?php endif; ?>
+
+    <div class="catalog-layout">
+        <aside class="filters">
+            <form method="get" action="<?= Url::to('katalog' . ($category ? '/' . $category['slug'] : '')) ?>">
+                <div class="filter-block">
+                    <h4>Търсене</h4>
+                    <input type="search" name="q" value="<?= htmlspecialchars($filters['q'] ?? '') ?>" placeholder="код, име, кръстосан номер">
+                </div>
+
+                <div class="filter-block">
+                    <h4>Наличност</h4>
+                    <label class="check">
+                        <input type="checkbox" name="nalichni" value="1" <?= !empty($filters['inStock']) ? 'checked' : '' ?>>
+                        <span>Само налични</span>
+                    </label>
+                </div>
+
+                <div class="filter-block">
+                    <h4>Марка колело</h4>
+                    <select name="marka">
+                        <option value="">всички</option>
+                        <?php foreach ($brands as $b): ?>
+                            <option value="<?= htmlspecialchars($b['slug']) ?>" <?= ($filters['bikeBrandSlug'] ?? '') === $b['slug'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($b['name']) ?><?= $b['is_bulgarian'] ? ' 🇧🇬' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="filter-block">
+                    <h4>Подредба</h4>
+                    <select name="sort">
+                        <option value="">по подразбиране</option>
+                        <option value="price_asc" <?= ($filters['sort'] ?? '') === 'price_asc' ? 'selected' : '' ?>>цена ↑</option>
+                        <option value="price_desc" <?= ($filters['sort'] ?? '') === 'price_desc' ? 'selected' : '' ?>>цена ↓</option>
+                        <option value="name" <?= ($filters['sort'] ?? '') === 'name' ? 'selected' : '' ?>>по име</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-block" type="submit">Приложи</button>
+                <a class="link-reset" href="<?= Url::to('katalog' . ($category ? '/' . $category['slug'] : '')) ?>">Изчисти</a>
+            </form>
+
+            <div class="filter-block">
+                <h4>Категории</h4>
+                <ul class="cat-list">
+                    <li><a href="<?= Url::to('katalog') ?>" class="<?= $category ? '' : 'is-active' ?>">Всички</a></li>
+                    <?php foreach ($categories as $c): ?>
+                        <li>
+                            <a href="<?= Url::to('katalog/' . $c['slug']) ?>" class="<?= ($category['id'] ?? null) == $c['id'] ? 'is-active' : '' ?>">
+                                <?= htmlspecialchars($c['name']) ?> <span class="muted">(<?= (int) $c['product_count'] ?>)</span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="catalog-results">
+            <p class="results-count"><?= count($products) ?> артикула</p>
+            <?php if ($products): ?>
+                <div class="grid">
+                    <?php foreach ($products as $p): ?>
+                        <?= View::render('_shared/product-card', ['p' => $p]) ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="panel panel-empty">
+                    <h3>Нищо не отговаря на този филтър</h3>
+                    <p>Опитай с по-малко ограничения или ползвай <a href="<?= Url::to('finder') ?>">finder-а по колело</a>.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>

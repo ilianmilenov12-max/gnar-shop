@@ -1,0 +1,139 @@
+<?php
+
+use App\Models\Product;
+use App\Services\Money;
+use Core\Csrf;
+use Core\Url;
+use Core\View;
+
+/** @var array $p @var array $category @var array $crossrefs @var array $fitments @var array $related */
+[$availClass, $availText] = Product::availability($p);
+$vat = Money::vatOf((int) $p['price_cents']);
+?>
+<section class="wrap section">
+    <nav class="crumbs">
+        <a href="<?= Url::to() ?>">Начало</a> ›
+        <a href="<?= Url::to('katalog/' . $category['slug']) ?>"><?= htmlspecialchars($category['name']) ?></a> ›
+        <span><?= htmlspecialchars($p['name']) ?></span>
+    </nav>
+
+    <div class="product">
+        <div class="product-media">
+            <?= View::render('_shared/product-image', [
+                'kind'  => $p['image_kind'],
+                'label' => $p['sku'],
+                'image' => $images[0]['file'] ?? null,
+                'alt'   => $images[0]['alt'] ?? $p['name'],
+                'eager' => true,
+            ]) ?>
+
+            <?php if (count($images) > 1): ?>
+                <?php /* Останалите снимки — кликът сменя голямата, без JS презареждане. */ ?>
+                <div class="product-thumbs">
+                    <?php foreach ($images as $i => $img): ?>
+                        <button type="button" class="product-thumb<?= $i === 0 ? ' is-active' : '' ?>"
+                                data-full="<?= \App\Services\ProductPhoto::url($img['file']) ?>">
+                            <img src="<?= \App\Services\ProductPhoto::url($img['file']) ?>"
+                                 alt="<?= htmlspecialchars($img['alt'] ?? $p['name']) ?>" loading="lazy">
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="product-main">
+            <h1><?= htmlspecialchars($p['name']) ?></h1>
+            <p class="sku mono"><?= htmlspecialchars($p['sku']) ?></p>
+
+            <p class="avail avail-<?= $availClass ?>"><?= htmlspecialchars($availText) ?></p>
+
+            <div class="price-box">
+                <span class="price price-lg"><?= Money::full((int) $p['price_cents']) ?></span>
+                <?php if (Money::vatEnabled()): ?>
+                    <span class="price-note">с ДДС <?= (int) Money::vatRate() ?>% (<?= Money::eur($vat) ?>)</span>
+                <?php endif; ?>
+            </div>
+
+            <form class="buy" method="post" action="<?= Url::to('kolichka/add') ?>">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                <label class="qty">
+                    <span>Бройки</span>
+                    <input type="number" name="qty" value="1" min="1" max="20">
+                </label>
+                <button class="btn btn-accent btn-lg" type="submit">Добави в количката</button>
+            </form>
+
+            <ul class="product-facts">
+                <?php if (!empty($p['material'])): ?><li><span>Материал</span><strong><?= htmlspecialchars($p['material']) ?></strong></li><?php endif; ?>
+                <?php if (!empty($p['weight_g'])): ?><li><span>Тегло</span><strong><?= (int) $p['weight_g'] ?> г</strong></li><?php endif; ?>
+                <li><span>Доставка</span><strong>Econt / Speedy, наложен платеж</strong></li>
+                <li><span>Не си сигурен?</span><strong><a href="<?= Url::to('finder') ?>#snimka">Прати снимка</a></strong></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="wrap section">
+    <div class="product-cols">
+        <div class="product-col">
+            <h2>Описание</h2>
+            <?php foreach (preg_split('/\n\s*\n/', (string) $p['description']) as $para): ?>
+                <p><?= nl2br(htmlspecialchars(trim($para))) ?></p>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if ($crossrefs): ?>
+        <div class="product-col">
+            <h2>Кръстосани номера</h2>
+            <p class="muted">Същата част се среща и под тези кодове — ако старото ти ухо е маркирано с някой от тях, това е.</p>
+            <table class="table table-compact">
+                <tbody>
+                <?php foreach ($crossrefs as $x): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($x['brand']) ?></td>
+                        <td class="mono"><?= htmlspecialchars($x['code']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+    </div>
+</section>
+
+<?php if ($fitments): ?>
+<section class="wrap section">
+    <h2>Пасва на</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Марка</th><th>Модел</th><th>Години</th><th>Дисциплина</th></tr>
+        </thead>
+        <tbody>
+        <?php foreach ($fitments as $f): ?>
+            <tr>
+                <td><?= htmlspecialchars($f['brand']) ?></td>
+                <td><?= htmlspecialchars($f['model']) ?></td>
+                <td class="mono"><?= (int) $f['year_from'] ?>–<?= (int) $f['year_to'] ?></td>
+                <td class="muted"><?= htmlspecialchars($f['discipline']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <p class="muted small">
+        Списъкът е демо и не е потвърден с доставчик. Преди реален старт всяка връзка се проверява
+        по измерване или с каталога на Pilo.
+    </p>
+</section>
+<?php endif; ?>
+
+<?php if ($related): ?>
+<section class="wrap section">
+    <div class="section-head"><h2>От същата категория</h2></div>
+    <div class="grid">
+        <?php foreach ($related as $r): ?>
+            <?= View::render('_shared/product-card', ['p' => $r]) ?>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>

@@ -1,0 +1,13 @@
+# Local settings and data
+/configs/app/config.json
+/storage/*
+!/storage/.gitkeep
+/assets/img/products/
+
+# Local notes, not for the public repo
+/NOTES.bg.md
+/CLAUDE.md
+
+# Editors and OS
+/.idea/
+.DS_Store

@@ -1,0 +1,30 @@
+{
+    "_comment": "Копирай до configs/app/config.json и попълни реалните стойности. НЕ го commit-вай.",
+
+    "baseUrl": "http://localhost/gnarshop/",
+    "projectName": "App",
+    "env": "dev",
+
+    "db": {
+        "db_host": "db",
+        "db_port": 3306,
+        "db_name": "gnarshop",
+        "db_user": "root",
+        "db_pass": "password"
+    },
+
+    "shop": {
+        "vat_enabled": true,
+        "vat_rate": 20,
+        "vat_included_in_price": true,
+        "currency": "EUR",
+        "bgn_rate": 1.95583,
+        "show_bgn": true,
+        "shipping_fee_cents": 449,
+        "cod_fee_cents": 100,
+        "free_shipping_over_cents": 5000,
+        "lead_time_days": 7,
+        "phone": "+359 000 000 000",
+        "email": "info@gnarshop.bg"
+    }
+}

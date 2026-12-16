@@ -1,0 +1,123 @@
+<?php
+
+use App\Services\Money;
+use Core\Csrf;
+use Core\Url;
+
+/** @var array $totals @var string $payment @var array $old */
+$old = $old ?: [];
+$v = fn(string $k, string $d = '') => htmlspecialchars($old[$k] ?? $d);
+?>
+<section class="wrap section">
+    <h1 class="page-title">Поръчка</h1>
+
+    <form class="checkout-layout form" method="post" action="<?= Url::to('poruchka/place') ?>">
+        <?= Csrf::field() ?>
+
+        <div class="checkout-main">
+            <fieldset>
+                <legend>Кой получава</legend>
+                <div class="form-row">
+                    <label>
+                        <span>Име и фамилия *</span>
+                        <input type="text" name="customer_name" value="<?= $v('customer_name') ?>" required>
+                    </label>
+                    <label>
+                        <span>Телефон *</span>
+                        <input type="tel" name="phone" value="<?= $v('phone') ?>" required placeholder="0888 000 000">
+                    </label>
+                </div>
+                <label>
+                    <span>Имейл (за проследяване на пратката)</span>
+                    <input type="email" name="email" value="<?= $v('email') ?>">
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Доставка</legend>
+                <div class="form-row">
+                    <label>
+                        <span>Куриер</span>
+                        <select name="courier">
+                            <option value="econt" <?= ($old['courier'] ?? '') === 'econt' ? 'selected' : '' ?>>Econt</option>
+                            <option value="speedy" <?= ($old['courier'] ?? '') === 'speedy' ? 'selected' : '' ?>>Speedy</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>До</span>
+                        <select name="delivery_type">
+                            <option value="office" <?= ($old['delivery_type'] ?? '') === 'office' ? 'selected' : '' ?>>Офис на куриера</option>
+                            <option value="address" <?= ($old['delivery_type'] ?? '') === 'address' ? 'selected' : '' ?>>Адрес</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>
+                        <span>Населено място *</span>
+                        <input type="text" name="city" value="<?= $v('city') ?>" required placeholder="София">
+                    </label>
+                    <label>
+                        <span>Офис или адрес *</span>
+                        <input type="text" name="address" value="<?= $v('address') ?>" required placeholder="Офис Люлин 7 / ул. Витоша 12">
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Плащане</legend>
+                <label class="radio">
+                    <input type="radio" name="payment_method" value="cod" <?= $payment !== 'bank' ? 'checked' : '' ?> data-payment>
+                    <span>
+                        <strong>Наложен платеж</strong>
+                        <em>Плащаш на куриера при получаване. Такса <?= Money::eur((int) \Core\Config::shop('cod_fee_cents', 100)) ?>.</em>
+                    </span>
+                </label>
+                <label class="radio">
+                    <input type="radio" name="payment_method" value="bank" <?= $payment === 'bank' ? 'checked' : '' ?> data-payment>
+                    <span>
+                        <strong>Банков превод</strong>
+                        <em>Пращаме сметката по имейл. Пратката тръгва след плащане.</em>
+                    </span>
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Бележка</legend>
+                <label>
+                    <span>Нещо, което трябва да знаем</span>
+                    <textarea name="note" rows="3" placeholder="Ако не съм сигурен за кода — обади ми се преди изпращане."><?= $v('note') ?></textarea>
+                </label>
+            </fieldset>
+        </div>
+
+        <aside class="checkout-summary">
+            <h3>Сметка</h3>
+            <ul class="summary-items">
+                <?php foreach ($totals['lines'] as $l): ?>
+                    <li>
+                        <span><?= (int) $l['qty'] ?> × <?= htmlspecialchars($l['product']['name']) ?></span>
+                        <strong><?= Money::eur((int) $l['total']) ?></strong>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <dl class="totals">
+                <dt>Артикули</dt><dd><?= Money::eur((int) $totals['items_cents']) ?></dd>
+                <dt>Доставка</dt>
+                <dd><?= $totals['shipping_cents'] ? Money::eur((int) $totals['shipping_cents']) : '<span class="free">безплатна</span>' ?></dd>
+                <?php if ($totals['cod_fee_cents']): ?>
+                    <dt>Наложен платеж</dt><dd><?= Money::eur((int) $totals['cod_fee_cents']) ?></dd>
+                <?php endif; ?>
+            </dl>
+            <p class="grand">
+                <span>За плащане</span>
+                <strong><?= Money::full((int) $totals['total_cents']) ?></strong>
+            </p>
+            <?php if (Money::vatEnabled()): ?>
+                <p class="muted small">Включено ДДС <?= (int) Money::vatRate() ?>%: <?= Money::eur((int) $totals['vat_cents']) ?></p>
+            <?php endif; ?>
+
+            <button class="btn btn-accent btn-block btn-lg" type="submit">Поръчай</button>
+            <p class="muted small">С натискането потвърждаваш поръчка със задължение за плащане.</p>
+        </aside>
+    </form>
+</section>

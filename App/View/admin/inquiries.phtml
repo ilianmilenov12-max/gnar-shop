@@ -1,0 +1,49 @@
+<?php
+
+use Core\Csrf;
+use Core\Url;
+
+/** @var array $inquiries */
+?>
+<section class="wrap section">
+    <h1 class="page-title">Запитвания със снимка</h1>
+    <p class="page-lead">Това е услугата, заради която някой купува от теб, а не от Bike24. Отговаряй бързо.</p>
+
+    <?php if (!$inquiries): ?>
+        <p class="muted">Няма запитвания.</p>
+    <?php else: ?>
+        <div class="inquiry-list">
+            <?php foreach ($inquiries as $q): ?>
+                <article class="inquiry <?= $q['status'] === 'new' ? 'is-new' : '' ?>">
+                    <?php if (!empty($q['photo'])): ?>
+                        <a class="inquiry-photo" href="<?= Url::to('admin/photo/' . $q['photo']) ?>" target="_blank">
+                            <img src="<?= Url::to('admin/photo/' . $q['photo']) ?>" alt="Снимка на ухото">
+                        </a>
+                    <?php else: ?>
+                        <div class="inquiry-photo inquiry-photo-empty">без снимка</div>
+                    <?php endif; ?>
+
+                    <div class="inquiry-body">
+                        <h3><?= htmlspecialchars($q['name']) ?> · <a href="tel:<?= htmlspecialchars($q['phone']) ?>"><?= htmlspecialchars($q['phone']) ?></a></h3>
+                        <p class="muted small"><?= htmlspecialchars($q['created_at']) ?></p>
+                        <p><strong>Колело:</strong> <?= htmlspecialchars($q['bike'] ?: '—') ?></p>
+                        <?php if (!empty($q['note'])): ?>
+                            <p class="quote"><?= nl2br(htmlspecialchars($q['note'])) ?></p>
+                        <?php endif; ?>
+
+                        <form method="post" action="<?= Url::to('admin/inquiry-status') ?>" class="inline-form">
+                            <?= Csrf::field() ?>
+                            <input type="hidden" name="id" value="<?= (int) $q['id'] ?>">
+                            <select name="status">
+                                <option value="new" <?= $q['status'] === 'new' ? 'selected' : '' ?>>Ново</option>
+                                <option value="answered" <?= $q['status'] === 'answered' ? 'selected' : '' ?>>Отговорено</option>
+                                <option value="done" <?= $q['status'] === 'done' ? 'selected' : '' ?>>Приключено</option>
+                            </select>
+                            <button class="btn btn-sm" type="submit">Запиши</button>
+                        </form>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>

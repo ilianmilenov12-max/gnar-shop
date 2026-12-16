@@ -1,0 +1,30 @@
+<?php
+
+use Core\View;
+
+/**
+ * Хоризонтален lockup по spec sheet-а: знак + Gnar Shop (Oswald 700, skew −7°)
+ * + tagline „уши за дерайльор".
+ *
+ * Пропорциите са от лого системата: word ≈ 0.9 × ширината на знака,
+ * tagline ≈ 0.2 ×. Пълният lockup не пада под 32px височина — под това
+ * се ползва само знакът (`_shared/mark`).
+ *
+ * @var int    $size      ширина на знака в px
+ * @var bool   $stacked   вертикален вариант (стикери, аватари)
+ * @var string $tagline
+ */
+$size    = $size ?? 40;
+$stacked = $stacked ?? false;
+$tagline = $tagline ?? 'уши за дерайльор';
+$variant = $size >= 40 ? 'full' : 'simple';
+?>
+<span class="lock<?= $stacked ? ' lock-stacked' : '' ?>">
+    <?= View::render('_shared/mark', ['width' => $size, 'variant' => $variant]) ?>
+    <span class="lock-type">
+        <span class="lock-word" style="font-size: <?= round($size * 0.9) ?>px">Gnar Shop</span>
+        <?php if ($tagline !== ''): ?>
+            <span class="lock-tag" style="font-size: <?= max(8, round($size * 0.2, 1)) ?>px"><?= htmlspecialchars($tagline) ?></span>
+        <?php endif; ?>
+    </span>
+</span>

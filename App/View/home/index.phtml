@@ -1,0 +1,79 @@
+<?php
+
+use Core\Url;
+use Core\View;
+
+/** @var array $featured @var array $categories @var array $tree @var array $bgBrands */
+?>
+<section class="hero">
+    <div class="wrap">
+        <h1>Търсиш ухо за дерайльор?<br><em>Избери модела, ние имаме точната част.</em></h1>
+        <p class="hero-sub">
+            Марка, модел, година. Показваме точното ухо, дали е в наличност и кога можем да го доставим.
+        </p>
+
+        <?= View::render('_shared/finder-widget', ['tree' => $tree]) ?>
+    </div>
+</section>
+
+<section class="wrap section">
+    <div class="usp">
+        <div class="usp-item">
+            <h3>Изпращаме днес</h3>
+            <p>Каквото е на склад, тръгва в същия работен ден. Ухото пътува в плик — доставката е евтина.</p>
+        </div>
+        <div class="usp-item">
+            <h3>Плащаш при получаване</h3>
+            <p>Наложен платеж с Econt или Speedy. Без карта, без регистрация, без сметка в чужд сайт.</p>
+        </div>
+        <div class="usp-item">
+            <h3>Казваме ти кое пасва</h3>
+            <p>Прати снимка на счупеното ухо и марката на колелото. Отговаряме с код до 30 минути.</p>
+        </div>
+    </div>
+</section>
+
+<section class="wrap section">
+    <div class="section-head">
+        <h2>Най-търсените уши</h2>
+        <a class="link-more" href="<?= Url::to('katalog/ushi-za-derailyor') ?>">Всички уши →</a>
+    </div>
+    <div class="grid">
+        <?php foreach ($featured as $p): ?>
+            <?= View::render('_shared/product-card', ['p' => $p]) ?>
+        <?php endforeach; ?>
+    </div>
+</section>
+
+<?php if ($bgBrands): ?>
+<section class="wrap section">
+    <div class="panel panel-accent">
+        <h2>Cross, Sprint и Drag — марките, които никой друг не покрива</h2>
+        <p>
+            Българските марки не си произвеждат рамите — дропаутите им се срещат и на рами,
+            продавани другаде под друго име. Затова ухото почти винаги съществува, просто под чужд код.
+            Ние правим връзката.
+        </p>
+        <div class="chips">
+            <?php foreach ($bgBrands as $b): ?>
+                <a class="chip" href="<?= Url::to('marka/' . $b['slug']) ?>">Ухо за <?= htmlspecialchars($b['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<section class="wrap section">
+    <div class="section-head">
+        <h2>Категории</h2>
+    </div>
+    <div class="cat-grid">
+        <?php foreach ($categories as $c): ?>
+            <a class="cat-tile" href="<?= Url::to('katalog/' . $c['slug']) ?>">
+                <h3><?= htmlspecialchars($c['name']) ?></h3>
+                <p><?= htmlspecialchars($c['intro'] ?? '') ?></p>
+                <span class="cat-count"><?= (int) $c['product_count'] ?> артикула</span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>

@@ -1,0 +1,43 @@
+<?php
+
+use Core\Url;
+use Core\View;
+
+/** @var array $brand @var array $products @var array $models */
+?>
+<section class="wrap section">
+    <h1 class="page-title">Ухо за дерайльор <?= htmlspecialchars($brand['name']) ?></h1>
+    <p class="page-lead">
+        <?php if ((int) $brand['is_bulgarian'] === 1): ?>
+            <?= htmlspecialchars($brand['name']) ?> е българска марка и не си произвежда рамите — затова ухото
+            обикновено съществува в каталога на Pilo под общ код. Тук са тези, които сме потвърдили.
+        <?php else: ?>
+            Уши за <?= htmlspecialchars($brand['name']) ?> по модел и година. Ако твоят модел го няма в списъка,
+            прати снимка и го добавяме.
+        <?php endif; ?>
+    </p>
+
+    <?php if ($models): ?>
+        <div class="panel">
+            <h3>Покрити модели</h3>
+            <ul class="model-list">
+                <?php foreach ($models as $m): ?>
+                    <li><strong><?= htmlspecialchars($m['name']) ?></strong> <span class="mono"><?= (int) $m['year_from'] ?>–<?= (int) $m['year_to'] ?></span></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($products): ?>
+        <div class="grid">
+            <?php foreach ($products as $p): ?>
+                <?= View::render('_shared/product-card', ['p' => $p]) ?>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <div class="panel panel-empty">
+            <h3>Още нямаме потвърден код за тази марка</h3>
+            <p><a href="<?= Url::to('finder') ?>">Прати снимка на ухото</a> и го намираме.</p>
+        </div>
+    <?php endif; ?>
+</section>

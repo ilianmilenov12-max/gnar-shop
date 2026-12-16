@@ -1,0 +1,208 @@
+<?php
+
+use Core\Csrf;
+use Core\Url;
+
+/** @var array|null $p @var array $categories @var array $images @var bool $canShrink @var array $crossrefs @var array $fitments */
+$val = fn(string $k, $d = '') => htmlspecialchars((string) ($p[$k] ?? $d));
+?>
+<section class="wrap section">
+    <h1 class="page-title"><?= $p ? htmlspecialchars($p['name']) : 'Нов продукт' ?></h1>
+
+    <form class="form admin-form" method="post" action="<?= Url::to('admin/product-save') ?>"
+          enctype="multipart/form-data">
+        <?= Csrf::field() ?>
+        <input type="hidden" name="id" value="<?= (int) ($p['id'] ?? 0) ?>">
+
+        <div class="form-row">
+            <label>
+                <span>SKU *</span>
+                <input type="text" name="sku" value="<?= $val('sku') ?>" required class="mono">
+            </label>
+            <label>
+                <span>Slug (за URL-а)</span>
+                <input type="text" name="slug" value="<?= $val('slug') ?>" class="mono" placeholder="генерира се от SKU">
+            </label>
+        </div>
+
+        <label>
+            <span>Име *</span>
+            <input type="text" name="name" value="<?= $val('name') ?>" required>
+        </label>
+
+        <label>
+            <span>Кратко описание (показва се в листинга)</span>
+            <input type="text" name="summary" value="<?= $val('summary') ?>">
+        </label>
+
+        <label>
+            <span>Описание</span>
+            <textarea name="description" rows="6"><?= $val('description') ?></textarea>
+        </label>
+
+        <div class="form-row">
+            <label>
+                <span>Категория</span>
+                <select name="category_id">
+                    <?php foreach ($categories as $c): ?>
+                        <option value="<?= (int) $c['id'] ?>" <?= ($p['category_id'] ?? 0) == $c['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($c['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>
+                <span>Вид изображение</span>
+                <select name="image_kind">
+                    <?php foreach (['hanger' => 'ухо', 'pads' => 'накладки', 'chain' => 'верига', 'tubeless' => 'tubeless', 'bolts' => 'болтове', 'generic' => 'друго'] as $k => $label): ?>
+                        <option value="<?= $k ?>" <?= ($p['image_kind'] ?? '') === $k ? 'selected' : '' ?>><?= $label ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+        </div>
+
+        <div class="form-row">
+            <label>
+                <span>Цена с ДДС (€) *</span>
+                <input type="text" name="price" value="<?= $p ? number_format($p['price_cents'] / 100, 2, '.', '') : '' ?>" required>
+            </label>
+            <label>
+                <span>Наличност (бр.)</span>
+                <input type="number" name="stock" value="<?= $val('stock', '0') ?>" min="0">
+            </label>
+            <label>
+                <span>Срок по заявка (дни)</span>
+                <input type="number" name="lead_time_days" value="<?= $val('lead_time_days', '7') ?>" min="0">
+            </label>
+        </div>
+
+        <label>
+            <span>Материал</span>
+            <input type="text" name="material" value="<?= $val('material') ?>">
+        </label>
+
+        <fieldset class="photos">
+            <legend>Снимки</legend>
+
+            <?php if ($images): ?>
+                <div class="photo-grid">
+                    <?php foreach ($images as $i => $img): ?>
+                        <figure class="photo<?= $i === 0 ? ' is-primary' : '' ?>">
+                            <img src="<?= \App\Services\ProductPhoto::url($img['file']) ?>"
+                                 alt="<?= htmlspecialchars($img['file']) ?>" loading="lazy">
+                            <figcaption>
+                                <?= $i === 0 ? '<span class="photo-flag">основна</span>' : '' ?>
+                                <span class="photo-name mono"><?= htmlspecialchars($img['file']) ?></span>
+                            </figcaption>
+                        </figure>
+                    <?php endforeach; ?>
+                </div>
+                <p class="small muted">
+                    Първата е основната — тя се показва в листинга.
+                    Действията са под формата, за да не се записва продуктът наведнъж с тях.
+                </p>
+            <?php else: ?>
+                <p class="muted small">Още няма снимки — показва се силуетът по вида изображение отгоре.</p>
+            <?php endif; ?>
+
+            <label>
+                <span>Добави снимки</span>
+                <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple>
+            </label>
+            <p class="small muted">
+                JPG, PNG или WebP, до 8 MB.
+                <?php if ($canShrink): ?>
+                    По-големите се смаляват автоматично до 1400px.
+                <?php else: ?>
+                    <strong>GD не е включен</strong> — файловете се пазят както са качени,
+                    затова ги смали сам преди качване.
+                <?php endif; ?>
+            </p>
+        </fieldset>
+
+        <div class="form-row form-row-checks">
+            <label class="check">
+                <input type="checkbox" name="is_active" value="1" <?= ($p['is_active'] ?? 1) ? 'checked' : '' ?>>
+                <span>Активен</span>
+            </label>
+            <label class="check">
+                <input type="checkbox" name="is_featured" value="1" <?= ($p['is_featured'] ?? 0) ? 'checked' : '' ?>>
+                <span>На челна страница</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-accent" type="submit">Запиши</button>
+            <a class="btn btn-ghost" href="<?= Url::to('admin/products') ?>">Назад</a>
+            <?php if ($p): ?>
+                <a class="link-more" href="<?= Url::to('produkt/' . $p['slug']) ?>" target="_blank">Виж в сайта →</a>
+            <?php endif; ?>
+        </div>
+    </form>
+
+    <?php if ($p && $images): ?>
+        <?php /* Отделни формички — вложени <form> не са валидни, а и тези действия
+                 се прилагат веднага, без да чакат „Запиши". */ ?>
+        <div class="photo-actions">
+            <?php foreach ($images as $i => $img): ?>
+                <div class="photo-action">
+                    <span class="mono small"><?= htmlspecialchars($img['file']) ?></span>
+                    <?php if ($i > 0): ?>
+                        <form method="post" action="<?= Url::to('admin/product-image') ?>">
+                            <?= Csrf::field() ?>
+                            <input type="hidden" name="image_id" value="<?= (int) $img['id'] ?>">
+                            <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                            <input type="hidden" name="do" value="primary">
+                            <button class="btn btn-sm" type="submit">Направи основна</button>
+                        </form>
+                    <?php endif; ?>
+                    <form method="post" action="<?= Url::to('admin/product-image') ?>"
+                          onsubmit="return confirm('Да изтрия ли тази снимка?')">
+                        <?= Csrf::field() ?>
+                        <input type="hidden" name="image_id" value="<?= (int) $img['id'] ?>">
+                        <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                        <input type="hidden" name="do" value="delete">
+                        <button class="btn btn-sm btn-ghost" type="submit">Изтрий</button>
+                    </form>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($p): ?>
+        <div class="admin-cols">
+            <div>
+                <h3>Кръстосани номера</h3>
+                <?php if ($crossrefs): ?>
+                    <table class="table table-compact">
+                        <tbody>
+                        <?php foreach ($crossrefs as $x): ?>
+                            <tr><td><?= htmlspecialchars($x['brand']) ?></td><td class="mono"><?= htmlspecialchars($x['code']) ?></td></tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php else: ?>
+                    <p class="muted">Няма въведени.</p>
+                <?php endif; ?>
+                <p class="muted small">Редакцията им идва с импортера на feed — не се пипат на ръка.</p>
+            </div>
+            <div>
+                <h3>Пасва на</h3>
+                <?php if ($fitments): ?>
+                    <table class="table table-compact">
+                        <tbody>
+                        <?php foreach ($fitments as $f): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($f['brand'] . ' ' . $f['model']) ?></td>
+                                <td class="mono"><?= (int) $f['year_from'] ?>–<?= (int) $f['year_to'] ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php else: ?>
+                    <p class="muted">Няма въведени съвместимости.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+</section>

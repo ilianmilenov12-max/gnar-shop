@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gnar Shop — лого система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121315;
+    --ink-soft:#3A3E43;
+    --alu:#C7CCD1;
+    --paper:#F6F7F8;
+    --line:#DBDFE3;
+    --warn:#FF3D14;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --disp:'Oswald',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--mono);
+    -webkit-font-smoothing:antialiased;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:28px 28px;
+    background-position:-1px -1px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 96px}
+
+  /* ---------- head ---------- */
+  .eyebrow{
+    font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-soft);display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  }
+  .eyebrow b{color:var(--warn);font-weight:600}
+  h1{
+    font-family:var(--disp);font-weight:700;font-size:clamp(30px,7vw,54px);
+    line-height:.94;margin:14px 0 0;letter-spacing:-.01em;text-transform:uppercase;
+    transform:skewX(-7deg);transform-origin:left bottom;
+  }
+  .lede{
+    max-width:56ch;margin:22px 0 0;font-size:13px;line-height:1.65;color:var(--ink-soft);
+  }
+  .rule{height:2px;background:var(--ink);margin:28px 0 0}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:#fff;border:1px solid var(--line);margin-top:22px;
+  }
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+  }
+  .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+  .tag i{color:var(--warn);font-style:normal;margin-right:8px}
+  .note{font-size:11px;color:var(--ink-soft);letter-spacing:.02em}
+  .stage{
+    padding:40px 24px;display:flex;align-items:center;justify-content:center;
+    min-height:150px;position:relative;
+  }
+  .stage.dark{background:var(--ink)}
+  .stage.tight{padding:26px 20px}
+
+  /* ---------- logo lockups ---------- */
+  .lock{display:flex;align-items:center;gap:16px}
+  .lock .mark{width:44px;flex:none}
+  .lock .type{display:flex;flex-direction:column;gap:5px}
+  .word{
+    font-family:var(--disp);font-weight:700;text-transform:uppercase;
+    font-size:40px;line-height:.84;letter-spacing:-.005em;
+    transform:skewX(-7deg);transform-origin:left bottom;
+  }
+  .sub{
+    font-size:9px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--ink-soft);padding-left:2px;
+  }
+  .stage.dark .word{color:#fff}
+  .stage.dark .sub{color:var(--alu)}
+  .stage.dark .mark path{fill:#fff}
+
+  .lock.stacked{flex-direction:column;gap:12px;text-align:center}
+  .lock.stacked .mark{width:56px}
+  .lock.stacked .word{transform:skewX(-7deg) }
+  .lock.stacked .sub{padding-left:0}
+
+  /* ---------- size proof ---------- */
+  .sizes{display:flex;align-items:flex-end;gap:34px;flex-wrap:wrap;justify-content:center}
+  .sz{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .sz span{font-size:10px;color:var(--ink-soft);letter-spacing:.12em}
+  .sz svg{display:block}
+
+  /* ---------- sticker ---------- */
+  .badge{width:170px;height:170px}
+
+  /* ---------- dimension annotation ---------- */
+  .dim{
+    position:absolute;font-size:9px;letter-spacing:.14em;color:var(--warn);
+    text-transform:uppercase;
+  }
+  .dim.tl{top:10px;left:14px}
+  .dim.br{bottom:10px;right:14px}
+
+  /* ---------- downloads ---------- */
+  .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  button{
+    font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;padding:12px 16px;cursor:pointer;
+    background:var(--ink);color:#fff;border:1px solid var(--ink);
+    transition:background .15s,color .15s;
+  }
+  button:hover{background:var(--warn);border-color:var(--warn)}
+  button:focus-visible{outline:2px solid var(--warn);outline-offset:3px}
+  button.ghost{background:transparent;color:var(--ink)}
+  button.ghost:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ---------- specs list ---------- */
+  .specs{margin-top:22px;border:1px solid var(--line);background:#fff}
+  .specs div{
+    display:flex;gap:14px;padding:11px 16px;border-bottom:1px solid var(--line);
+    font-size:12px;line-height:1.5;flex-wrap:wrap;
+  }
+  .specs div:last-child{border-bottom:0}
+  .specs dt{flex:none;width:132px;font-weight:600;letter-spacing:.1em;font-size:10px;text-transform:uppercase;color:var(--ink-soft);margin:2px 0 0}
+  .specs dd{margin:0;flex:1;min-width:180px;color:var(--ink)}
+  .specs b{font-weight:600}
+
+  @media(max-width:600px){
+    .word{font-size:30px}
+    .lock .mark{width:34px}
+    .stage{padding:30px 16px}
+    .sizes{gap:22px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow"><b>■</b> лого система <span>/</span> spec sheet <span>/</span> v1</div>
+  <h1>Gnar Shop</h1>
+  <p class="lede">Знакът е самата част, която продаваш: ухо за дерайльор — ъглова пластина, два монтажни отвора, око за болта. Чете се на 16px, никой конкурент не го има, и обяснява магазина без думи.</p>
+  <div class="rule"></div>
+
+  <!-- PRIMARY -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="tag"><i>01</i>основен хоризонтален lockup</div>
+      <div class="note">за хедър, фактури, имейл подпис</div>
+    </div>
+    <div class="stage">
+      <span class="dim tl">min-height 32px</span>
+      <div class="lock">
+        <svg class="mark" viewBox="0 0 100 110" aria-label="Gnar Shop">
+          <path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/>
+        </svg>
+        <div class="type">
+          <div class="word">Gnar Shop</div>
+          <div class="sub">уши за дерайльор</div>
+        </div>
+      </div>
+      <span class="dim br">oswald 700 · skew −7°</span>
+    </div>
+  </div>
+
+  <!-- STACKED -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="tag"><i>02</i>вертикален lockup</div>
+      <div class="note">за стикери, опаковка, аватар в социални мрежи</div>
+    </div>
+    <div class="stage">
+      <div class="lock stacked">
+        <svg class="mark" viewBox="0 0 100 110">
+          <path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/>
+        </svg>
+        <div class="type">
+          <div class="word">Gnar Shop</div>
+          <div class="sub">уши за дерайльор</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIZE PROOF -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="tag"><i>03</i>тест за четимост</div>
+      <div class="note">под 24px отпадат малките отвори — отделен опростен вариант</div>
+    </div>
+    <div class="stage tight">
+      <div class="sizes">
+        <div class="sz">
+          <svg width="88" height="97" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/></svg>
+          <span>88px · пълен</span>
+        </div>
+        <div class="sz">
+          <svg width="44" height="48" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/></svg>
+          <span>44px · пълен</span>
+        </div>
+        <div class="sz">
+          <svg width="32" height="35" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/></svg>
+          <span>32px · опростен</span>
+        </div>
+        <div class="sz">
+          <svg width="16" height="18" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M36 72 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z"/></svg>
+          <span>16px · favicon</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVERSE -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="tag"><i>04</i>инверсен вариант</div>
+      <div class="note">анодизирано черно — опаковка, тъмна тема, мърч</div>
+    </div>
+    <div class="stage dark">
+      <div class="lock">
+        <svg class="mark" viewBox="0 0 100 110">
+          <path fill-rule="evenodd" fill="#fff" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/>
+        </svg>
+        <div class="type">
+          <div class="word">Gnar Shop</div>
+          <div class="sub">уши за дерайльор</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKER -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="tag"><i>05</i>стикер за всеки пакет</div>
+      <div class="note">50 мм кръг · ~0,15 € бройката · това е рекламата ти</div>
+    </div>
+    <div class="stage">
+      <svg class="badge" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="98" fill="#121315"/>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#FF3D14" stroke-width="2"/>
+        <g transform="translate(72 46) scale(0.52)">
+          <path fill-rule="evenodd" fill="#fff" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/>
+        </g>
+        <text x="100" y="132" text-anchor="middle" fill="#fff"
+              style="font-family:Oswald,sans-serif;font-weight:700;font-size:28px;letter-spacing:0.02em">GNAR SHOP</text>
+        <text x="100" y="152" text-anchor="middle" fill="#C7CCD1"
+              style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:9.5px;letter-spacing:0.24em">УШИ ЗА ДЕРАЙЛЬОР</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SPECS -->
+  <div class="specs">
+    <div><dt>Дисплей шрифт</dt><dd><b>Oswald 700</b>, skewX −7°, кирилица включена. SIL Open Font License — свободен за комерсиална употреба, включително печат и мърч.</dd></div>
+    <div><dt>Утилитарен</dt><dd><b>IBM Plex Mono 500</b> за тагове, кодове и артикулни номера. Кирилица включена, OFL.</dd></div>
+    <div><dt>Интерфейс</dt><dd>Не използвай Oswald за текст в сайта. Инфо, таблици и описания — <b>Inter</b> или IBM Plex Sans. Логото носи характера, интерфейсът носи точността.</dd></div>
+    <div><dt>Цветове</dt><dd>Мастило <b>#121315</b> · алуминий <b>#C7CCD1</b> · фон <b>#F6F7F8</b> · акцент <b>#FF3D14</b> само за едно нещо на екран.</dd></div>
+    <div><dt>Минимум</dt><dd>Знакът не пада под 16px. Пълният lockup не пада под 32px височина — под това ползвай само знака.</dd></div>
+    <div><dt>Свободна зона</dt><dd>Отстъп около lockup-а, равен на височината на буквата G. Нищо в тази зона.</dd></div>
+  </div>
+
+  <div class="dl">
+    <button id="dl-mark">Изтегли знак .svg</button>
+    <button id="dl-fav" class="ghost">Изтегли favicon .svg</button>
+    <button id="dl-badge" class="ghost">Изтегли стикер .svg</button>
+  </div>
+
+</div>
+
+<script>
+  const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M31 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M51 33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M34 72 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 Z"/></svg>`;
+
+  const FAV = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110"><path fill-rule="evenodd" fill="#121315" d="M26 6 L64 12 C74 26 80 48 80 66 C80 88 66 104 46 104 C34 104 24 96 20 82 C16 62 18 26 26 6 Z M36 72 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z"/></svg>`;
+
+  const BADGE = document.querySelector('.badge').outerHTML
+    .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+
+  function save(name, svg){
+    const blob = new Blob([svg], {type:'image/svg+xml'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+
+  document.getElementById('dl-mark').onclick  = () => save('gnar-mark.svg', MARK);
+  document.getElementById('dl-fav').onclick   = () => save('gnar-favicon.svg', FAV);
+  document.getElementById('dl-badge').onclick = () => save('gnar-sticker.svg', BADGE);
+</script>
+</body>
+</html>

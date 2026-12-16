@@ -1,0 +1,19 @@
+<?php
+
+use Core\Url;
+
+/** @var string $debug */
+?>
+<section class="wrap section">
+    <div class="panel panel-empty">
+        <h1>404 — няма такава страница</h1>
+        <p>Линкът е сгрешен или страницата е махната.</p>
+        <p>
+            <a class="btn btn-accent" href="<?= Url::to('finder') ?>">Кое ухо ми трябва</a>
+            <a class="btn" href="<?= Url::to() ?>">Начало</a>
+        </p>
+        <?php if (!empty($debug)): ?>
+            <p class="mono muted small"><?= htmlspecialchars($debug) ?></p>
+        <?php endif; ?>
+    </div>
+</section>
